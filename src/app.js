@@ -92,6 +92,11 @@ const FALLBACK_EXERCISES = [
 ];
 
 const storageKey = "fitmind-mvp-state-v2";
+const appConfig = window.FITMIND_CONFIG || {};
+
+let supabaseClient = null;
+let currentCloudUser = null;
+let remoteSaveTimer = null;
 
 const state = {
   onboarded: false,
@@ -129,8 +134,12 @@ init();
 async function init() {
   loadState();
   migrateLegacyState();
+  await initCloudClient();
+  await restoreCloudSession();
   state.exerciseCatalog = await loadExerciseCatalog();
+  bindShellTools();
   bindNavigation();
+  bindAuthTools();
   bindForms();
   bindFoodTools();
   bindWorkoutTools();
@@ -149,6 +158,45 @@ async function loadExerciseCatalog() {
     return await response.json();
   } catch (error) {
     return FALLBACK_EXERCISES;
+  }
+}
+
+async function initCloudClient() {
+  if (!appConfig.supabaseUrl || !appConfig.supabaseAnonKey) return;
+  try {
+    const module = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm");
+    supabaseClient = module.createClient(appConfig.supabaseUrl, appConfig.supabaseAnonKey);
+  } catch (error) {
+    supabaseClient = null;
+    console.warn("Supabase client failed to load", error);
+  }
+}
+
+async function restoreCloudSession() {
+  if (!supabaseClient) return;
+  try {
+    const { data } = await supabaseClient.auth.getSession();
+    currentCloudUser = data?.session?.user || null;
+    if (currentCloudUser) await loadRemoteState();
+  } catch (error) {
+    console.warn("Cloud session restore failed", error);
+  }
+}
+
+async function loadRemoteState() {
+  if (!supabaseClient || !currentCloudUser) return;
+  const { data, error } = await supabaseClient
+    .from("user_states")
+    .select("app_state")
+    .eq("user_id", currentCloudUser.id)
+    .maybeSingle();
+  if (error) {
+    console.warn("Remote state load failed", error);
+    return;
+  }
+  if (data?.app_state) {
+    Object.assign(state, data.app_state);
+    state.pendingMealItems = [];
   }
 }
 
@@ -172,8 +220,40 @@ function migrateLegacyState() {
 }
 
 function saveState() {
-  const { exerciseCatalog, pendingMealItems, ...persistable } = state;
+  const persistable = getPersistableState();
   localStorage.setItem(storageKey, JSON.stringify(persistable));
+  scheduleRemoteSave();
+}
+
+function getPersistableState() {
+  const { exerciseCatalog, pendingMealItems, ...persistable } = state;
+  return persistable;
+}
+
+function scheduleRemoteSave() {
+  if (!supabaseClient || !currentCloudUser) return;
+  window.clearTimeout(remoteSaveTimer);
+  remoteSaveTimer = window.setTimeout(saveRemoteState, 500);
+}
+
+async function saveRemoteState() {
+  if (!supabaseClient || !currentCloudUser) return;
+  const payload = {
+    user_id: currentCloudUser.id,
+    app_state: getPersistableState(),
+    updated_at: new Date().toISOString()
+  };
+  const { error } = await supabaseClient.from("user_states").upsert(payload);
+  if (error) console.warn("Remote state save failed", error);
+}
+
+function bindShellTools() {
+  $("#sidebarToggle").addEventListener("click", () => {
+    document.body.classList.toggle("nav-open");
+  });
+  $("#sidebarBackdrop").addEventListener("click", () => {
+    document.body.classList.remove("nav-open");
+  });
 }
 
 function bindNavigation() {
@@ -211,6 +291,48 @@ function bindNavigation() {
 function switchTab(tabId) {
   $$(".nav-tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.tab === tabId));
   $$(".tab-panel").forEach((panel) => panel.classList.toggle("active", panel.id === tabId));
+  document.body.classList.remove("nav-open");
+}
+
+function bindAuthTools() {
+  $("#loginBtn").addEventListener("click", () => handleLogin("login"));
+  $("#signupBtn").addEventListener("click", () => handleLogin("signup"));
+  $("#logoutBtn").addEventListener("click", handleLogout);
+}
+
+async function handleLogin(mode) {
+  if (!supabaseClient) {
+    $("#accountHint").textContent = "还没有配置云端账号系统。请先在 src/config.js 填入 Supabase URL 和 anon key。";
+    return;
+  }
+  const email = $("#authEmail").value.trim();
+  const password = $("#authPassword").value;
+  if (!email || !password) {
+    $("#accountHint").textContent = "请输入邮箱和密码。";
+    return;
+  }
+
+  const result = mode === "signup"
+    ? await supabaseClient.auth.signUp({ email, password })
+    : await supabaseClient.auth.signInWithPassword({ email, password });
+
+  if (result.error) {
+    $("#accountHint").textContent = result.error.message;
+    return;
+  }
+
+  currentCloudUser = result.data.user || result.data.session?.user || null;
+  if (currentCloudUser) {
+    await loadRemoteState();
+    await saveRemoteState();
+  }
+  renderAll();
+}
+
+async function handleLogout() {
+  if (supabaseClient) await supabaseClient.auth.signOut();
+  currentCloudUser = null;
+  renderAll();
 }
 
 function bindForms() {
@@ -236,8 +358,8 @@ function bindFoodTools() {
     preview.classList.remove("hidden");
   });
 
-  $("#recognizeFoodBtn").addEventListener("click", () => {
-    state.pendingMealItems = simulateFoodRecognition();
+  $("#recognizeFoodBtn").addEventListener("click", async () => {
+    state.pendingMealItems = await recognizeFood();
     renderPendingMealItems();
   });
 
@@ -492,6 +614,7 @@ function selectExercisesForPreference(index, minutes) {
 
 function renderAll() {
   renderDateSelector();
+  renderAccount();
   renderOnboarding();
   renderMetrics();
   renderDashboard();
@@ -504,6 +627,28 @@ function renderAll() {
   renderCalendar();
   renderHistoryDetail();
   renderExerciseLibrary();
+}
+
+function renderAccount() {
+  const configured = Boolean(supabaseClient);
+  $("#authEmail").disabled = !configured || Boolean(currentCloudUser);
+  $("#authPassword").disabled = !configured || Boolean(currentCloudUser);
+  $("#loginBtn").disabled = !configured || Boolean(currentCloudUser);
+  $("#signupBtn").disabled = !configured || Boolean(currentCloudUser);
+  $("#logoutBtn").classList.toggle("hidden", !currentCloudUser);
+
+  if (currentCloudUser) {
+    $("#accountStatus").textContent = currentCloudUser.email || "已登录";
+    $("#accountHint").textContent = "云端同步已开启，记录会保存到你的账号。";
+    return;
+  }
+  if (configured) {
+    $("#accountStatus").textContent = "账号同步";
+    $("#accountHint").textContent = "登录后可跨设备同步个人信息、饮食和运动记录。";
+    return;
+  }
+  $("#accountStatus").textContent = "本机体验模式";
+  $("#accountHint").textContent = "当前记录只保存在本机浏览器。配置 Supabase 后可开启账号同步。";
 }
 
 function renderOnboarding() {
@@ -890,6 +1035,50 @@ function renderExerciseLibrary() {
       <p>${formatDefaultPrescription(item.defaultPrescription)}</p>
     </div>
   `).join("");
+}
+
+async function recognizeFood() {
+  const file = $("#mealImage").files?.[0];
+  if (!appConfig.foodVisionEndpoint || !file) {
+    $("#visionStatus").textContent = appConfig.foodVisionEndpoint
+      ? "请先选择餐食照片。"
+      : "当前使用本地模拟识别。配置后端视觉接口后可调用真实大模型。";
+    return simulateFoodRecognition();
+  }
+
+  $("#visionStatus").textContent = "正在调用真实 AI 识别...";
+  try {
+    const body = new FormData();
+    body.append("image", file);
+    const response = await fetch(appConfig.foodVisionEndpoint, { method: "POST", body });
+    if (!response.ok) throw new Error(`Vision endpoint returned ${response.status}`);
+    const data = await response.json();
+    const items = Array.isArray(data.items) ? data.items : [];
+    if (!items.length) throw new Error("Vision endpoint returned no items");
+    $("#visionStatus").textContent = "AI 识别完成，请确认食物和克重。";
+    return items.map(normalizeVisionItem);
+  } catch (error) {
+    console.warn("Vision recognition failed", error);
+    $("#visionStatus").textContent = "真实识别接口失败，已切换为本地模拟结果。";
+    return simulateFoodRecognition();
+  }
+}
+
+function normalizeVisionItem(item) {
+  if (item.kcalPer100g) {
+    return {
+      id: `food_${Date.now()}_${Math.random().toString(16).slice(2)}`,
+      foodName: item.foodName || item.name || "未知食物",
+      confirmedGram: toNumber(item.gram || item.confirmedGram, 100),
+      kcalPer100g: toNumber(item.kcalPer100g, 120),
+      proteinPer100g: toNumber(item.proteinPer100g, 6),
+      fatPer100g: toNumber(item.fatPer100g, 4),
+      carbPer100g: toNumber(item.carbPer100g, 14),
+      confidence: toNumber(item.confidence, 0.7),
+      source: "ai_vision"
+    };
+  }
+  return makeMealItem(item.foodName || item.name || "未知食物", toNumber(item.gram, 100), toNumber(item.confidence, 0.7), "ai_vision");
 }
 
 function simulateFoodRecognition() {

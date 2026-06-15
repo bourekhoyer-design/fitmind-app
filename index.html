@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="src/styles.css" />
   </head>
   <body>
+    <button id="sidebarToggle" class="sidebar-toggle" type="button" aria-label="打开导航">☰</button>
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
     <div class="app-shell">
       <aside class="sidebar">
         <div class="brand">
@@ -28,6 +30,17 @@
         </nav>
         <div class="medical-note">
           本软件计划由算法生成，仅供参考，不能替代医生或注册营养师建议。
+        </div>
+        <div class="account-card">
+          <strong id="accountStatus">本机体验模式</strong>
+          <p id="accountHint">配置云端后，可用账号同步个人信息和每日记录。</p>
+          <input id="authEmail" type="email" placeholder="邮箱" autocomplete="email" />
+          <input id="authPassword" type="password" placeholder="密码" autocomplete="current-password" />
+          <div class="account-actions">
+            <button id="loginBtn" class="secondary-btn" type="button">登录</button>
+            <button id="signupBtn" class="secondary-btn" type="button">注册</button>
+          </div>
+          <button id="logoutBtn" class="secondary-btn full-width hidden" type="button">退出登录</button>
         </div>
       </aside>
 
@@ -240,6 +253,7 @@
                 <button id="recognizeFoodBtn" class="primary-btn" type="button">AI 识别</button>
                 <button id="addManualFoodBtn" class="secondary-btn" type="button">手动添加</button>
               </div>
+              <p id="visionStatus" class="inline-hint">未配置真实视觉识别接口时，会使用本地模拟识别。</p>
               <div class="manual-entry">
                 <label>
                   食物名称
@@ -344,6 +358,7 @@
       </main>
     </div>
 
+    <script src="src/config.js"></script>
     <script src="src/app.js"></script>
   </body>
 </html>
