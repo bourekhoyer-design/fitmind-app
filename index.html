@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI 个性化健身与体重管理系统</title>
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">FM</div>
+          <div>
+            <strong>FitMind</strong>
+            <span>体重管理工作台</span>
+          </div>
+        </div>
+        <nav class="nav-tabs" aria-label="主导航">
+          <button class="nav-tab active" data-tab="dashboard" type="button">今日看板</button>
+          <button class="nav-tab" data-tab="profile" type="button">建档目标</button>
+          <button class="nav-tab" data-tab="plan" type="button">一周计划</button>
+          <button class="nav-tab" data-tab="food" type="button">饮食记录</button>
+          <button class="nav-tab" data-tab="workout" type="button">运动打卡</button>
+          <button class="nav-tab" data-tab="summary" type="button">周总结</button>
+          <button class="nav-tab" data-tab="history" type="button">热量日历</button>
+          <button class="nav-tab" data-tab="library" type="button">动作库</button>
+        </nav>
+        <div class="medical-note">
+          本软件计划由算法生成，仅供参考，不能替代医生或注册营养师建议。
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">目标驱动 + AI 动态规划</p>
+            <h1>个性化健身与体重管理 MVP</h1>
+          </div>
+          <div class="topbar-actions">
+            <select id="activeDay" aria-label="选择日期"></select>
+            <button id="generatePlanBtn" class="primary-btn" type="button">生成计划</button>
+          </div>
+        </header>
+
+        <section id="dashboard" class="tab-panel active">
+          <div id="onboardingBanner" class="onboarding-banner hidden">
+            <div>
+              <p class="eyebrow">首次使用</p>
+              <strong>先完成个人信息、减脂目标、运动偏好和饮食偏好，系统会生成本周计划。</strong>
+            </div>
+            <button class="primary-btn" id="goProfileBtn" type="button">去建档</button>
+          </div>
+          <div class="dashboard-grid">
+            <section class="panel hero-panel">
+              <div class="panel-title">
+                <div>
+                  <p class="eyebrow">今日热量盈缺</p>
+                  <h2 id="balanceTitle">等待建档</h2>
+                </div>
+                <span id="safetyBadge" class="badge neutral">未评估</span>
+              </div>
+              <div class="balance-layout">
+                <div class="ring" id="deficitRing">
+                  <div>
+                    <strong id="balanceValue">0</strong>
+                    <span>kcal</span>
+                  </div>
+                </div>
+                <div class="metric-stack">
+                  <div>
+                    <span>TDEE</span>
+                    <strong id="dashTdee">0 kcal</strong>
+                  </div>
+                  <div>
+                    <span>饮食摄入</span>
+                    <strong id="dashIntake">0 kcal</strong>
+                  </div>
+                  <div>
+                    <span>运动消耗</span>
+                    <strong id="dashWorkout">0 kcal</strong>
+                  </div>
+                  <div>
+                    <span>目标日缺口</span>
+                    <strong id="dashTarget">0 kcal</strong>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-title">
+                <div>
+                  <p class="eyebrow">今日待办</p>
+                  <h2>计划执行</h2>
+                </div>
+              </div>
+              <div id="todayTasks" class="task-list empty-state">请先完成建档并生成计划。</div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-title">
+                <div>
+                  <p class="eyebrow">三餐分配</p>
+                  <h2>饮食预算</h2>
+                </div>
+              </div>
+              <div id="mealBudget" class="meal-budget"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="profile" class="tab-panel">
+          <div class="form-grid">
+            <section class="panel">
+              <div class="panel-title">
+                <div>
+                  <p class="eyebrow">用户画像</p>
+                  <h2>体征与代谢</h2>
+                </div>
+              </div>
+              <form id="profileForm" class="field-grid">
+                <label>
+                  性别
+                  <select name="gender">
+                    <option value="female">女性</option>
+                    <option value="male">男性</option>
+                  </select>
+                </label>
+                <label>
+                  年龄
+                  <input name="age" type="number" min="12" max="90" value="30" />
+                </label>
+                <label>
+                  身高 cm
+                  <input name="heightCm" type="number" min="120" max="230" value="165" />
+                </label>
+                <label>
+                  体重 kg
+                  <input name="weightKg" type="number" min="35" max="220" step="0.1" value="68" />
+                </label>
+                <label>
+                  体脂率 %
+                  <input name="bodyFatPercent" type="number" min="3" max="60" step="0.1" placeholder="选填" />
+                </label>
+                <label>
+                  日常活动水平
+                  <select name="activityLevel">
+                    <option value="sedentary">久坐</option>
+                    <option value="light">轻度活动</option>
+                    <option value="moderate" selected>中度活动</option>
+                    <option value="active">高活动量</option>
+                    <option value="heavy">重体力</option>
+                  </select>
+                </label>
+              </form>
+            </section>
+
+            <section class="panel">
+              <div class="panel-title">
+                <div>
+                  <p class="eyebrow">目标设定</p>
+                  <h2>周减重与时间</h2>
+                </div>
+              </div>
+              <form id="goalForm" class="field-grid">
+                <label>
+                  本周减重目标 kg
+                  <input name="weeklyLossKg" type="number" min="0.1" max="3" step="0.1" value="0.8" />
+                </label>
+                <label>
+                  饮食蛋白目标
+                  <select name="proteinMode">
+                    <option value="balanced">均衡</option>
+                    <option value="high">高蛋白</option>
+                    <option value="light">轻负担</option>
+                  </select>
+                </label>
+                <label>
+                  偏好运动方式
+                  <select name="exercisePreference">
+                    <option value="mixed">力量 + 有氧</option>
+                    <option value="home">居家徒手</option>
+                    <option value="gym">健身房器械</option>
+                    <option value="run">跑步/快走</option>
+                    <option value="swim">游泳</option>
+                  </select>
+                </label>
+                <label>
+                  饮食偏好
+                  <select name="dietPreference">
+                    <option value="balanced">普通均衡</option>
+                    <option value="lowCarb">低碳水</option>
+                    <option value="highProtein">高蛋白</option>
+                    <option value="lightChinese">清淡中餐</option>
+                  </select>
+                </label>
+                <label class="wide-field">
+                  不喜欢或忌口食物
+                  <input name="dislikedFoods" type="text" placeholder="如：牛肉、乳制品、辣" />
+                </label>
+              </form>
+              <div class="schedule-grid" id="scheduleGrid"></div>
+              <button id="finishOnboardingBtn" class="primary-btn full-width profile-save-btn" type="button">保存信息并生成本周计划</button>
+            </section>
+          </div>
+
+          <section class="panel">
+            <div class="panel-title">
+              <div>
+                <p class="eyebrow">计算结果</p>
+                <h2>BMR / TDEE / 安全阈值</h2>
+              </div>
+            </div>
+            <div id="metricsOutput" class="metrics-output"></div>
+          </section>
+        </section>
+
+        <section id="plan" class="tab-panel">
+          <div id="planSafetyNotice" class="safety-notice hidden"></div>
+          <div id="planSummary" class="summary-strip"></div>
+          <div id="weeklyPlan" class="week-grid"></div>
+        </section>
+
+        <section id="food" class="tab-panel">
+          <div class="food-grid">
+            <section class="panel">
+              <div class="panel-title">
+                <div>
+                  <p class="eyebrow">拍照识别</p>
+                  <h2>餐食录入</h2>
+                </div>
+              </div>
+              <label class="upload-box">
+                <input id="mealImage" type="file" accept="image/*" />
+                <span>选择餐食照片</span>
+              </label>
+              <img id="mealPreview" class="meal-preview hidden" alt="餐食预览" />
+              <div class="button-row">
+                <button id="recognizeFoodBtn" class="primary-btn" type="button">AI 识别</button>
+                <button id="addManualFoodBtn" class="secondary-btn" type="button">手动添加</button>
+              </div>
+              <div class="manual-entry">
+                <label>
+                  食物名称
+                  <input id="manualFoodName" type="text" value="米饭" />
+                </label>
+                <label>
+                  克重
+                  <input id="manualFoodGram" type="number" min="1" step="5" value="100" />
+                </label>
+              </div>
+              <div id="recognizedItems" class="food-items"></div>
+              <button id="saveMealBtn" class="primary-btn full-width" type="button">记录到今日</button>
+            </section>
+
+            <section class="panel">
+              <div class="panel-title">
+                <div>
+                  <p class="eyebrow">今日饮食</p>
+                  <h2>摄入明细</h2>
+                </div>
+              </div>
+              <div id="mealLog" class="log-list empty-state">今日还没有饮食记录。</div>
+            </section>
+          </div>
+        </section>
+
+        <section id="workout" class="tab-panel">
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <p class="eyebrow">按量打卡</p>
+                <h2>今日运动计划</h2>
+              </div>
+            </div>
+            <div id="workoutChecklist" class="workout-list empty-state">请先生成计划。</div>
+          </div>
+          <div class="panel custom-workout-panel">
+            <div class="panel-title">
+              <div>
+                <p class="eyebrow">实际运动</p>
+                <h2>自行修改或补充</h2>
+              </div>
+            </div>
+            <div class="manual-entry workout-entry">
+              <label>
+                运动名称
+                <input id="customWorkoutName" type="text" value="快走" />
+              </label>
+              <label>
+                分钟
+                <input id="customWorkoutMinutes" type="number" min="1" step="5" value="30" />
+              </label>
+              <label>
+                实际消耗 kcal
+                <input id="customWorkoutKcal" type="number" min="1" step="10" value="150" />
+              </label>
+              <button id="saveCustomWorkoutBtn" class="primary-btn" type="button">保存运动</button>
+            </div>
+            <div id="customWorkoutLog" class="log-list empty-state">还没有额外运动记录。</div>
+          </div>
+        </section>
+
+        <section id="summary" class="tab-panel">
+          <div id="weeklySummary" class="summary-layout"></div>
+        </section>
+
+        <section id="history" class="tab-panel">
+          <div class="history-layout">
+            <section class="panel">
+              <div class="panel-title">
+                <div>
+                  <p class="eyebrow">Calorie Calendar</p>
+                  <h2>热量盈缺日历</h2>
+                </div>
+              </div>
+              <div id="calorieCalendar" class="calendar-grid"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-title">
+                <div>
+                  <p class="eyebrow">日期详情</p>
+                  <h2 id="historyDetailTitle">记录明细</h2>
+                </div>
+              </div>
+              <div id="historyDetail" class="detail-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="library" class="tab-panel">
+          <div class="panel">
+            <div class="panel-title">
+              <div>
+                <p class="eyebrow">Exercise Database</p>
+                <h2>动作库建模预览</h2>
+              </div>
+              <input id="exerciseSearch" class="search-input" type="search" placeholder="搜索动作 / 类型 / 器械" />
+            </div>
+            <div id="exerciseLibrary" class="library-grid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="src/app.js"></script>
+  </body>
+</html>
