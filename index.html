@@ -4,288 +4,342 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>FitMind 体重管理</title>
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="src/styles.css" />
   </head>
   <body>
     <main class="app">
-      <header class="app-header">
-        <div>
-          <p class="eyebrow">FitMind</p>
-          <h1 id="pageTitle">今日</h1>
+      <section id="setupScreen" class="setup-screen">
+        <div class="setup-copy">
+          <p class="brand">FitMind</p>
+          <h1>先做一个能坚持的计划</h1>
+          <p>新手不用先研究营养学。回答几个问题，系统给你一周的小计划；每天只需要记录饮食和运动。</p>
         </div>
-        <input id="activeDate" type="date" aria-label="选择日期" />
-      </header>
 
-      <section id="today" class="view active">
-        <section class="hero-card">
-          <div class="ring" id="balanceRing">
-            <div>
-              <strong id="balanceValue">0</strong>
-              <span>kcal</span>
+        <form id="setupForm" class="setup-form">
+          <section class="step-panel">
+            <div class="step-title">
+              <span>1</span>
+              <div>
+                <h2>身体信息</h2>
+                <p>用于计算 BMR 和每日消耗。</p>
+              </div>
             </div>
-          </div>
-          <div class="hero-copy">
-            <span id="balanceLabel" class="status-pill">等待记录</span>
-            <h2 id="todayHeadline">今天还没有记录</h2>
-            <p id="todayHint">先记录一餐或一次运动，系统会计算今天的热量盈缺。</p>
-          </div>
-        </section>
+            <div class="form-grid">
+              <label>
+                性别
+                <select name="gender">
+                  <option value="female">女性</option>
+                  <option value="male">男性</option>
+                </select>
+              </label>
+              <label>
+                年龄
+                <input name="age" type="number" min="12" value="30" />
+              </label>
+              <label>
+                身高 cm
+                <input name="heightCm" type="number" min="120" value="165" />
+              </label>
+              <label>
+                体重 kg
+                <input name="weightKg" type="number" min="35" step="0.1" value="68" />
+              </label>
+            </div>
+          </section>
 
-        <section class="metric-grid">
-          <div class="metric-card">
-            <span>目标摄入</span>
-            <strong id="targetIntake">0</strong>
-          </div>
-          <div class="metric-card">
-            <span>已摄入</span>
-            <strong id="intakeKcal">0</strong>
-          </div>
-          <div class="metric-card">
-            <span>运动消耗</span>
-            <strong id="exerciseKcal">0</strong>
-          </div>
-          <div class="metric-card">
-            <span>日常消耗</span>
-            <strong id="tdeeKcal">0</strong>
-          </div>
-        </section>
+          <section class="step-panel">
+            <div class="step-title">
+              <span>2</span>
+              <div>
+                <h2>减重节奏</h2>
+                <p>默认选稳妥，不推荐一开始冲太猛。</p>
+              </div>
+            </div>
+            <div class="choice-grid">
+              <label class="choice-card">
+                <input type="radio" name="pace" value="easy" />
+                <strong>轻松</strong>
+                <small>每周约 0.3 kg</small>
+              </label>
+              <label class="choice-card">
+                <input type="radio" name="pace" value="steady" checked />
+                <strong>稳妥</strong>
+                <small>每周约 0.5 kg</small>
+              </label>
+              <label class="choice-card">
+                <input type="radio" name="pace" value="active" />
+                <strong>积极</strong>
+                <small>每周约 0.8 kg</small>
+              </label>
+            </div>
+          </section>
 
-        <section class="panel">
-          <div class="panel-title">
-            <div>
-              <p class="eyebrow">Consistency</p>
-              <h2>记录状态</h2>
+          <section class="step-panel">
+            <div class="step-title">
+              <span>3</span>
+              <div>
+                <h2>运动偏好</h2>
+                <p>先选你最容易开始的方式。</p>
+              </div>
             </div>
-          </div>
-          <div class="metric-grid">
-            <div class="metric-card">
-              <span>连续记录</span>
-              <strong id="streakDays">0 天</strong>
+            <div class="form-grid">
+              <label>
+                日常活动
+                <select name="activityLevel">
+                  <option value="sedentary">久坐</option>
+                  <option value="light" selected>轻度活动</option>
+                  <option value="moderate">中度活动</option>
+                  <option value="active">高活动量</option>
+                </select>
+              </label>
+              <label>
+                运动方式
+                <select name="workout">
+                  <option value="walk">快走/慢跑</option>
+                  <option value="home">居家训练</option>
+                  <option value="gym">健身房</option>
+                  <option value="swim">游泳</option>
+                </select>
+              </label>
+              <label>
+                每次可用时间
+                <select name="minutes">
+                  <option value="10">10 分钟</option>
+                  <option value="20" selected>20 分钟</option>
+                  <option value="30">30 分钟</option>
+                  <option value="45">45 分钟</option>
+                </select>
+              </label>
             </div>
-            <div class="metric-card">
-              <span>本周完整度</span>
-              <strong id="weekCompleteness">0/7</strong>
-            </div>
-            <div class="metric-card">
-              <span>本周赤字</span>
-              <strong id="weekDeficit">0</strong>
-            </div>
-            <div class="metric-card">
-              <span>建议</span>
-              <strong id="simpleAdvice">补记录</strong>
-            </div>
-          </div>
-        </section>
+          </section>
 
-        <section class="panel">
-          <div class="panel-title">
-            <div>
-              <p class="eyebrow">Quick Log</p>
-              <h2>快速记录</h2>
+          <section class="step-panel">
+            <div class="step-title">
+              <span>4</span>
+              <div>
+                <h2>饮食方式</h2>
+                <p>先控制总热量，再逐步优化结构。</p>
+              </div>
             </div>
-          </div>
-          <div class="quick-actions">
-            <button class="primary-btn" data-jump="log" data-mode="food" type="button">记饮食</button>
-            <button class="secondary-btn" data-jump="log" data-mode="exercise" type="button">记运动</button>
-            <button class="secondary-btn" data-jump="me" type="button">改目标</button>
-          </div>
-        </section>
+            <div class="choice-grid">
+              <label class="choice-card">
+                <input type="radio" name="dietStyle" value="balanced" checked />
+                <strong>正常吃</strong>
+                <small>按热量预算记录</small>
+              </label>
+              <label class="choice-card">
+                <input type="radio" name="dietStyle" value="rice" />
+                <strong>爱吃主食</strong>
+                <small>保留米饭面食</small>
+              </label>
+              <label class="choice-card">
+                <input type="radio" name="dietStyle" value="light" />
+                <strong>清淡控油</strong>
+                <small>适合外卖较多</small>
+              </label>
+            </div>
+          </section>
 
-        <section class="panel">
-          <div class="panel-title">
-            <div>
-              <p class="eyebrow">Today Detail</p>
-              <h2>今天明细</h2>
-            </div>
-          </div>
-          <div id="todayDetail" class="detail-list"></div>
-        </section>
+          <button class="primary-btn wide" type="submit">生成我的一周计划</button>
+          <p class="fine-print">本软件只提供一般健康建议，不能替代医生或注册营养师。孕期、心血管疾病、低血糖或饮食障碍风险人群请遵医嘱。</p>
+        </form>
       </section>
 
-      <section id="log" class="view">
-        <div class="segment-control">
-          <button class="segment active" data-log-mode="food" type="button">饮食</button>
-          <button class="segment" data-log-mode="exercise" type="button">运动</button>
-        </div>
+      <section id="mainApp" class="main-app hidden">
+        <header class="app-header">
+          <div>
+            <p class="brand">FitMind</p>
+            <h1 id="pageTitle">今日</h1>
+          </div>
+          <div class="header-actions">
+            <input id="activeDate" type="date" aria-label="选择日期" />
+            <button id="editPlanBtn" class="ghost-btn" type="button">调整计划</button>
+          </div>
+        </header>
 
-        <section id="foodLogger" class="panel">
-          <div class="panel-title">
+        <section id="today" class="view active">
+          <section class="focus-panel">
             <div>
-              <p class="eyebrow">Food Diary</p>
+              <p class="section-label">今天只完成两件事</p>
+              <h2 id="todayHeadline">先记录一餐，再完成一次运动</h2>
+              <p id="todayHint">计划不是越复杂越好，今天能完成就是进步。</p>
+            </div>
+            <div class="balance-ring" id="balanceRing">
+              <strong id="remainingValue">0</strong>
+              <span>还能吃 kcal</span>
+            </div>
+          </section>
+
+          <section class="task-list">
+            <button class="task-row" data-jump="log" data-mode="food" type="button">
+              <span id="foodTaskIcon">1</span>
+              <div>
+                <strong>记录饮食</strong>
+                <small id="foodTaskText">今天至少记录一餐</small>
+              </div>
+            </button>
+            <button class="task-row" data-jump="log" data-mode="exercise" type="button">
+              <span id="exerciseTaskIcon">2</span>
+              <div>
+                <strong>记录运动</strong>
+                <small id="exerciseTaskText">按计划或按实际完成量记录</small>
+              </div>
+            </button>
+          </section>
+
+          <section class="stat-strip">
+            <div>
+              <span>目标摄入</span>
+              <strong id="targetIntake">0</strong>
+            </div>
+            <div>
+              <span>已摄入</span>
+              <strong id="intakeKcal">0</strong>
+            </div>
+            <div>
+              <span>运动消耗</span>
+              <strong id="exerciseKcal">0</strong>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title">
+              <h2>今天记录</h2>
+              <span id="dayScore" class="tag">0/2</span>
+            </div>
+            <div id="todayDetail" class="detail-list"></div>
+          </section>
+        </section>
+
+        <section id="log" class="view">
+          <div class="segment-control">
+            <button class="segment active" data-log-mode="food" type="button">饮食</button>
+            <button class="segment" data-log-mode="exercise" type="button">运动</button>
+          </div>
+
+          <section id="foodLogger" class="panel">
+            <div class="panel-title">
               <h2>记录饮食</h2>
+              <span class="tag">先估算，再修正</span>
             </div>
-            <span class="tag">手动优先</span>
-          </div>
-          <form id="foodForm" class="form-grid">
-            <label>
-              食物
-              <input name="name" type="text" value="米饭" />
-            </label>
-            <label>
-              克重
-              <input name="gram" type="number" min="1" value="150" />
-            </label>
-            <label>
-              每 100g 热量
-              <input name="kcalPer100g" type="number" min="1" value="116" />
-            </label>
-            <button class="primary-btn" type="submit">保存饮食</button>
-          </form>
-          <div class="photo-box">
-            <input id="foodPhoto" type="file" accept="image/*" />
-            <div>
-              <strong>拍照识别</strong>
-              <p id="photoHint">真实识别需后端大模型接口。当前版本保留入口，不把模拟结果当真。</p>
+            <form id="foodForm" class="form-grid">
+              <label>
+                食物
+                <input name="name" type="text" value="米饭" />
+              </label>
+              <label>
+                克重
+                <input name="gram" type="number" min="1" value="150" />
+              </label>
+              <label>
+                每 100g 热量
+                <input name="kcalPer100g" type="number" min="1" value="116" />
+              </label>
+              <button class="primary-btn" type="submit">保存饮食</button>
+            </form>
+            <div class="photo-box">
+              <input id="foodPhoto" type="file" accept="image/*" />
+              <p id="photoHint">拍照识别需要后端大模型接口。未配置时请先手动记录，避免把假识别当真。</p>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section id="exerciseLogger" class="panel hidden">
-          <div class="panel-title">
-            <div>
-              <p class="eyebrow">Workout Diary</p>
+          <section id="exerciseLogger" class="panel hidden">
+            <div class="panel-title">
               <h2>记录运动</h2>
+              <span class="tag">按实际保存</span>
             </div>
-          </div>
-          <form id="exerciseForm" class="form-grid">
-            <label>
-              运动
-              <input name="name" type="text" value="快走" />
-            </label>
-            <label>
-              分钟
-              <input name="minutes" type="number" min="1" value="30" />
-            </label>
-            <label>
-              消耗 kcal
-              <input name="kcal" type="number" min="1" value="150" />
-            </label>
-            <button class="primary-btn" type="submit">保存运动</button>
-          </form>
+            <form id="exerciseForm" class="form-grid">
+              <label>
+                运动
+                <input name="name" type="text" value="快走" />
+              </label>
+              <label>
+                分钟
+                <input name="minutes" type="number" min="1" value="20" />
+              </label>
+              <label>
+                消耗 kcal
+                <input name="kcal" type="number" min="1" value="90" />
+              </label>
+              <button class="primary-btn" type="submit">保存运动</button>
+            </form>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title">
+              <h2>当天明细</h2>
+              <span id="selectedDayLabel" class="tag"></span>
+            </div>
+            <div id="dayLogs" class="detail-list"></div>
+          </section>
         </section>
 
-        <section class="panel">
-          <div class="panel-title">
-            <div>
-              <p class="eyebrow">Selected Day</p>
-              <h2>当天记录</h2>
+        <section id="plan" class="view">
+          <section class="panel">
+            <div class="panel-title">
+              <h2>我的一周计划</h2>
+              <button id="regeneratePlan" class="ghost-btn" type="button">重新生成</button>
             </div>
-          </div>
-          <div id="dayLogs" class="detail-list"></div>
-        </section>
-      </section>
+            <div id="planSummary" class="plan-summary"></div>
+          </section>
 
-      <section id="plan" class="view">
-        <section class="panel">
-          <div class="panel-title">
-            <div>
-              <p class="eyebrow">Weekly Plan</p>
-              <h2>本周目标</h2>
+          <section class="panel">
+            <div class="panel-title">
+              <h2>循序渐进</h2>
+              <span class="tag">新手版</span>
             </div>
-            <button id="regeneratePlan" class="secondary-btn" type="button">重新生成</button>
-          </div>
-          <div id="planSummary" class="metric-grid"></div>
-        </section>
-        <section class="panel">
-          <div class="panel-title">
-            <div>
-              <p class="eyebrow">Simple Plan</p>
-              <h2>每日建议</h2>
+            <div class="phase-list">
+              <div><strong>第 1-2 天</strong><span>只练记录，不追求完美。</span></div>
+              <div><strong>第 3-5 天</strong><span>稳定吃到目标摄入附近。</span></div>
+              <div><strong>第 6-7 天</strong><span>复盘哪件事最容易坚持。</span></div>
             </div>
-          </div>
-          <div id="weekPlan" class="week-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title">
+              <h2>每天怎么做</h2>
+            </div>
+            <div id="weekPlan" class="week-list"></div>
+          </section>
+
+          <details class="sync-drawer">
+            <summary>账号同步（选填）</summary>
+            <p id="authHint">当前为本机保存。配置 Supabase 后可用邮箱登录，同步到云端。</p>
+            <div class="auth-grid">
+              <input id="authEmail" type="email" placeholder="邮箱" autocomplete="email" />
+              <input id="authPassword" type="password" placeholder="密码" autocomplete="current-password" />
+              <button id="loginBtn" class="ghost-btn" type="button">登录</button>
+              <button id="signupBtn" class="ghost-btn" type="button">注册</button>
+              <button id="logoutBtn" class="ghost-btn hidden" type="button">退出</button>
+            </div>
+          </details>
         </section>
-        <section class="panel">
-          <div class="panel-title">
-            <div>
-              <p class="eyebrow">Calendar</p>
+
+        <section id="calendarView" class="view">
+          <section class="panel">
+            <div class="panel-title">
               <h2>热量日历</h2>
+              <span class="tag">点击看当天</span>
             </div>
-          </div>
-          <div id="calendar" class="calendar"></div>
-        </section>
-      </section>
-
-      <section id="me" class="view">
-        <section class="panel">
-          <div class="panel-title">
-            <div>
-              <p class="eyebrow">Profile</p>
-              <h2>个人信息</h2>
+            <div id="calendar" class="calendar"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-title">
+              <h2>所选日期记录</h2>
+              <span id="calendarDayLabel" class="tag"></span>
             </div>
-            <span id="syncStatus" class="tag">本机保存</span>
-          </div>
-          <form id="profileForm" class="form-grid">
-            <label>
-              性别
-              <select name="gender">
-                <option value="female">女性</option>
-                <option value="male">男性</option>
-              </select>
-            </label>
-            <label>
-              年龄
-              <input name="age" type="number" min="12" value="30" />
-            </label>
-            <label>
-              身高 cm
-              <input name="heightCm" type="number" min="120" value="165" />
-            </label>
-            <label>
-              体重 kg
-              <input name="weightKg" type="number" min="35" step="0.1" value="68" />
-            </label>
-            <label>
-              活动水平
-              <select name="activityLevel">
-                <option value="sedentary">久坐</option>
-                <option value="light">轻度活动</option>
-                <option value="moderate">中度活动</option>
-                <option value="active">高活动量</option>
-              </select>
-            </label>
-            <label>
-              周减重目标 kg
-              <input name="weeklyLossKg" type="number" min="0.1" max="2" step="0.1" value="0.6" />
-            </label>
-            <button class="primary-btn" type="submit">保存并更新计划</button>
-          </form>
-        </section>
-
-        <section class="panel auth-panel">
-          <div class="panel-title">
-            <div>
-              <p class="eyebrow">Account</p>
-              <h2>账号同步</h2>
-            </div>
-          </div>
-          <p id="authHint" class="muted-text">当前为本机体验版。接入 Supabase 后可开启账号登录和跨设备同步。</p>
-          <div class="auth-grid">
-            <input id="authEmail" type="email" placeholder="邮箱" autocomplete="email" />
-            <input id="authPassword" type="password" placeholder="密码" autocomplete="current-password" />
-            <button id="loginBtn" class="secondary-btn" type="button">登录</button>
-            <button id="signupBtn" class="secondary-btn" type="button">注册</button>
-            <button id="logoutBtn" class="secondary-btn hidden" type="button">退出登录</button>
-          </div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-title">
-            <div>
-              <p class="eyebrow">Risk Notice</p>
-              <h2>免责声明</h2>
-            </div>
-          </div>
-          <p class="muted-text">本软件提供的饮食与运动建议由算法生成，仅供参考，不能替代专业医生或注册营养师建议。若患有心血管疾病、低血糖、饮食障碍风险或孕期，请遵医嘱。</p>
+            <div id="calendarDayDetail" class="detail-list"></div>
+          </section>
         </section>
       </section>
     </main>
 
-    <nav class="bottom-nav" aria-label="底部导航">
+    <nav id="bottomNav" class="bottom-nav hidden" aria-label="底部导航">
       <button class="bottom-tab active" data-view="today" type="button">今日</button>
       <button class="bottom-tab" data-view="log" type="button">记录</button>
       <button class="bottom-tab" data-view="plan" type="button">计划</button>
-      <button class="bottom-tab" data-view="me" type="button">我的</button>
+      <button class="bottom-tab" data-view="calendarView" type="button">日历</button>
     </nav>
 
     <script src="src/config.js"></script>
